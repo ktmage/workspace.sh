@@ -5,6 +5,7 @@ import { create_workspace, list_workspaces, update_reference } from "refs.ab"
 fun usage() {
     echo("Usage: workspace create <slug> | list [--json] | here [--json]")
     echo("       workspace directory|file add|remove <slug> <path>")
+    echo("       workspace link add|remove <slug> <url>")
     echo("       workspace run <name> [--workspace <slug>] [-- <args>...]")
 }
 
@@ -41,10 +42,13 @@ main(args) {
         list_workspaces(root, current, as_json)
         exit(0)
     }
-    if action == "directory" or action == "file" {
-        if len(args) != 5 { error("Usage: workspace {action} add|remove <slug> <path>", 2) }
+    if action == "directory" or action == "file" or action == "link" {
+        let operand = "path"
+        if action == "link" { operand = "url" }
+        if len(args) != 5 { error("Usage: workspace {action} add|remove <slug> <{operand}>", 2) }
         let key = "directories"
         if action == "file" { key = "files" }
+        if action == "link" { key = "links" }
         update_reference(root, key, args[2], args[3], args[4])
         exit(0)
     }

@@ -4,7 +4,7 @@
 
 ## Overview
 
-`workspace` organizes related directories, file references, and named shell commands on one Mac. A **workspace** is identified by a **slug**, which also names its directory in the workspace data root. A **managed worktree** is a Git linked worktree rooted inside that workspace's `worktrees/` directory.
+`workspace` organizes related directories, file and URL references, and named shell commands on one Mac. A **workspace** is identified by a **slug**, which also names its directory in the workspace data root. A **managed worktree** is a Git linked worktree rooted inside that workspace's `worktrees/` directory.
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@ See [runtime requirements](../README.md#requirements). The current user needs pe
 | ID | Feature | Observable result |
 | --- | --- | --- |
 | [F-001](#f-001-create-and-find-workspaces) | Create and find workspaces | Create a workspace and list all workspaces or all matches for the current directory. |
-| [F-002](#f-002-manage-references) | Manage references | Associate an existing directory or file with a workspace and remove that association. |
+| [F-002](#f-002-manage-references) | Manage references | Associate an existing directory, file, or URL with a workspace and remove that association. |
 | [F-004](#f-004-run-named-commands) | Run named commands | List configured commands and run one with arguments in the selected directory. |
 
 ## Command reference
@@ -45,8 +45,10 @@ Text output from `list` and `here` is one tab-separated row per workspace, with 
 | `workspace file add <slug> <file>` | Registers the physical path of an existing regular file and prints it. |
 | `workspace directory remove <slug> <registered-path>` | Removes the registered absolute path and prints it. |
 | `workspace file remove <slug> <registered-path>` | Removes the registered absolute path and prints it. |
+| `workspace link add <slug> <url>` | Registers the URL as given and prints it. |
+| `workspace link remove <slug> <registered-url>` | Removes the registered URL and prints it. |
 
-Adding a path again succeeds and keeps a single entry. Removal uses the saved absolute path, so it also works after the target is moved or deleted. Removal affects only the reference. File references are stored for lookup in `references.json`. Only directory references contribute to `workspace here`.
+Adding a path or URL again succeeds and keeps a single entry. Removal uses the saved absolute path, so it also works after the target is moved or deleted. Removal affects only the reference. A URL starts with `http://`, `https://`, or `claude://` and contains no whitespace. A `claude://` link opens a target such as a Claude desktop app session. File and URL references are stored for lookup in `references.json`. Only directory references contribute to `workspace here`.
 
 ### F-004 Run named commands
 
@@ -99,7 +101,7 @@ The data root is `~/.workspaces/` by default. Set `WORKSPACE_HOME` to an absolut
 
 | Path within a workspace | Contents |
 | --- | --- |
-| `references.json` | The `directories` array and optional `files` array of absolute paths. Created by `workspace create`. |
+| `references.json` | The `directories` array and optional `files` array of absolute paths, and an optional `links` array of URLs. Created by `workspace create`. |
 | `scripts.json` | User-defined shell commands and optional working directories. |
 | `worktrees/` | The directory under which linked Git worktrees inherit the workspace. |
 

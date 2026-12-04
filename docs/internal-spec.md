@@ -29,7 +29,7 @@ For `list` and `here`, `refs.ab` checks direct child directories and validates t
 
 ### F-002 Manage references
 
-Adding a reference resolves the physical path and checks its type. Removal takes the saved path as an exact key. Both operations acquire the workspace's `.references.lock`, read the latest JSON, and update only the selected array. A failed lookup leaves the saved file available to readers.
+Adding a directory or file reference resolves the physical path and checks its type. Adding a URL checks its scheme and the absence of whitespace, then saves it unchanged. Removal takes the saved path or URL as an exact key. Both operations acquire the workspace's `.references.lock`, read the latest JSON, and update only the selected array. A failed lookup leaves the saved file available to readers.
 
 ### F-004 Run named commands
 
@@ -39,7 +39,7 @@ The command reads and validates `scripts.json` before choosing a working directo
 
 | File | Implementation format |
 | --- | --- |
-| `references.json` | Object with `directories` and optional `files` arrays. Each array contains unique absolute paths. Creation writes `{"directories":[]}`. |
+| `references.json` | Object with `directories` and optional `files` arrays of unique absolute paths, and an optional `links` array of unique URLs starting with `http://`, `https://`, or `claude://`. Creation writes `{"directories":[]}`. |
 | `scripts.json` | Object keyed by script name. Each value has a nonempty `command` and may specify a nonempty `cwd`. |
 
 ## Concurrency and errors

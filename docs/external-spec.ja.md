@@ -4,7 +4,7 @@
 
 ## 概要
 
-`workspace`は、関連ディレクトリ、ファイルへの参照、名前を付けたシェルコマンドを1台のMacで管理する。**workspace**を識別する**slug**は、データの保存先にあるディレクトリ名と一致する。workspaceの`worktrees/`配下にルートを置くGitのlinked worktreeを**管理対象のworktree**と呼ぶ。
+`workspace`は、関連ディレクトリ、ファイルやURLへの参照、名前を付けたシェルコマンドを1台のMacで管理する。**workspace**を識別する**slug**は、データの保存先にあるディレクトリ名と一致する。workspaceの`worktrees/`配下にルートを置くGitのlinked worktreeを**管理対象のworktree**と呼ぶ。
 
 ## 前提と制約
 
@@ -15,7 +15,7 @@
 | ID | 機能 | 利用者が得る結果 |
 | --- | --- | --- |
 | [F-001](#f-001-workspaceを作成する探す) | workspaceを作成する・探す | workspaceを作成し、全件または現在地に関係する候補をすべて一覧できる。 |
-| [F-002](#f-002-参照を管理する) | 参照を管理する | 既存のディレクトリやファイルをworkspaceに関連付け、その関連付けを解除できる。 |
+| [F-002](#f-002-参照を管理する) | 参照を管理する | 既存のディレクトリやファイル、URLをworkspaceに関連付け、その関連付けを解除できる。 |
 | [F-004](#f-004-名前でコマンドを実行する) | 名前でコマンドを実行する | 登録済みの名前を一覧し、作業場所と引数を使ってコマンドを実行できる。 |
 
 ## コマンド設計
@@ -45,8 +45,10 @@ slugには小文字の英数字とハイフンが使える。先頭は小文字�
 | `workspace file add <slug> <file>` | 既存の通常ファイルの実体パスを登録して表示する。 |
 | `workspace directory remove <slug> <registered-path>` | 登録済みの絶対パスを解除して表示する。 |
 | `workspace file remove <slug> <registered-path>` | 登録済みの絶対パスを解除して表示する。 |
+| `workspace link add <slug> <url>` | URLをそのまま登録して表示する。 |
+| `workspace link remove <slug> <registered-url>` | 登録済みのURLを解除して表示する。 |
 
-同じパスを再登録しても一件にまとまる。解除には保存済みの絶対パスを使うので、参照先が移動・削除された後も実行できる。解除するのは関連付けだけ。ファイルへの参照は`references.json`から読める。`workspace here`が照合するのは、workspaceの保存先とディレクトリの関連付け。
+同じパスやURLを再登録しても一件にまとまる。解除には保存済みの絶対パスを使うので、参照先が移動・削除された後も実行できる。解除するのは関連付けだけ。URLは`http://`・`https://`・`claude://`のいずれかで始まり、空白を含まない文字列。`claude://`はClaudeのデスクトップアプリのセッションなどを開くリンク。ファイルとURLへの参照は`references.json`から読める。`workspace here`が照合するのは、workspaceの保存先とディレクトリの関連付け。
 
 ### F-004 名前でコマンドを実行する
 
@@ -99,7 +101,7 @@ workspace run --list
 
 | workspace内のパス | 内容 |
 | --- | --- |
-| `references.json` | 絶対パスの配列`directories`と、任意の`files`。`workspace create`で作成する。 |
+| `references.json` | 絶対パスの配列`directories`と任意の`files`、任意のURLの配列`links`。`workspace create`で作成する。 |
 | `scripts.json` | 利用者が設定するシェルコマンドと任意の実行場所。 |
 | `worktrees/` | 配下に作成したlinked worktreeから、所属するworkspaceを判定する。 |
 

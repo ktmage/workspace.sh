@@ -7,7 +7,8 @@ pub fun valid_slug(slug: Text): Bool {
 
 fun references_filter(): Text {
     return "def paths: type == \"array\" and all(.[]; type == \"string\" and startswith(\"/\") and (contains(\"\\u0000\") | not)) and (unique | length) == length;
-        if length == 1 and (.[0] | type == \"object\" and (.directories | paths) and ((.files // []) | paths))
+        def links: type == \"array\" and all(.[]; type == \"string\" and test(\"^(https?|claude)://\") and (test(\"[[:space:]]\") | not)) and (unique | length) == length;
+        if length == 1 and (.[0] | type == \"object\" and (.directories | paths) and ((.files // []) | paths) and ((.links // []) | links))
         then .[0] else error(\"Invalid references.json\") end"
 }
 
@@ -76,7 +77,10 @@ pub fun list_workspaces(root: Text, current: Text, as_json: Bool) {
 pub fun update_reference(root: Text, key: Text, action: Text, slug: Text, input: Text) {
     if not valid_slug(slug) { error("Invalid workspace slug: {slug}", 2) }
     let target = input
-    if action == "add" {
+    if action == "add" and key == "links" {
+        $ [[ "{input}" =~ ^(https?|claude)://[^[:space:]]+\$ ]] $ failed { error("Expected an HTTP, HTTPS, or claude:// URL: {input}", 2) }
+    }
+    if action == "add" and key != "links" {
         target = real_path(input) failed { error("Path not found: {input}") }
         if key == "directories" {
             $ test -d "{target}" $ failed { error("Not a directory: {target}") }
@@ -84,7 +88,7 @@ pub fun update_reference(root: Text, key: Text, action: Text, slug: Text, input:
             $ test -f "{target}" $ failed { error("Not a regular file: {target}") }
         }
     }
-    if action == "remove" {
+    if action == "remove" and key != "links" {
         $ [[ "{target}" == /* ]] $ failed { error("Use the registered absolute path", 2) }
     }
     if action != "add" and action != "remove" {
